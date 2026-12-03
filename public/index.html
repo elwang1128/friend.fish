@@ -1206,6 +1206,9 @@
   .panel.open .specs-text p:nth-child(n+5),
   .panel.open .feed-row:nth-child(n+5) { animation-delay: 440ms; }
 
+  /* re-renders while the panel is already open (add/delete) don't replay the cascade */
+  .feed-list.settled .feed-row { animation: none; }
+
   @media (prefers-reduced-motion: reduce) {
     .tt-colon { animation: none; }
     .magnetic { transition: none; }
@@ -2082,6 +2085,7 @@
     const el = windowEl(name);
     el.style.zIndex = zCounter;
     el.classList.remove('open');
+    el.querySelectorAll('.feed-list.settled').forEach(l => l.classList.remove('settled'));
     void el.offsetWidth; // restart the pop animation when re-opening
     el.classList.add('open');
     const tab = document.getElementById('tab-' + name);
@@ -2197,6 +2201,7 @@
 
   function renderFeed() {
     const list = document.getElementById('feed-list');
+    list.classList.toggle('settled', !!list.closest('.panel.open'));
     if (!feedEntries.length) {
       list.innerHTML = '<div class="feed-empty">no feedings logged yet ˙✦˙</div>';
       return;
